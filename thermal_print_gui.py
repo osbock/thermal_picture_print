@@ -243,7 +243,15 @@ class ThermalPrintGUI:
             preferred_printers = [p for p in printers if any(kw in p.lower() for kw in target_keywords)]
             
             if preferred_printers:
-                self.printer_combo.set(preferred_printers[0])
+                choice = preferred_printers[0]
+                # If that printer also has a Wi-Fi queue, use it instead of USB
+                keyword = next(kw for kw in target_keywords if kw in choice.lower())
+                choice = next(
+                    (p for p in preferred_printers
+                     if keyword in p.lower() and ("wifi" in p.lower() or "wi-fi" in p.lower())),
+                    choice
+                )
+                self.printer_combo.set(choice)
             else:
                 self.printer_combo.current(0)
             
